@@ -1,0 +1,32 @@
+# === Python ===
+# Môi trường ảo (Quan trọng nhất)
+venv/
+env/
+ENV/
+.env/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# === OS & IDE ===
+# Windows
+Thumbs.db
+desktop.ini
+
+# VS Code / Cursor
+.vscode/
+.history/
+
+# === Secrets & Data ===
+# File chứa mật khẩu, API Key (Tuyệt đối không push cái này)
+.env
+
+# Database cục bộ (nếu có dùng để test)
+*.sqlite3
+
+# === Project specific ===
+# Các file log
+*.log
