@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     )
 
     database_url: str = ""
+    roboflow_api_key: str = ""
+    roboflow_workspace: str = ""
+    roboflow_workflow_id: str = ""
 
 
 _settings: Settings | None = None
