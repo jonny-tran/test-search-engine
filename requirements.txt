@@ -1,7 +1,9 @@
 fastapi
-uvicorn
+uvicorn[standard]
 psycopg2-binary
+asyncpg
 underthesea
 unidecode
 rapidfuzz
 pydantic-settings
+python-dotenv

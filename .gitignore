@@ -19,6 +19,7 @@ desktop.ini
 # VS Code / Cursor
 .vscode/
 .history/
+.cursor/
 
 # === Secrets & Data ===
 # File chứa mật khẩu, API Key (Tuyệt đối không push cái này)
