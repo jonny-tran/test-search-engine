@@ -24,6 +24,7 @@ desktop.ini
 # === Secrets & Data ===
 # File chứa mật khẩu, API Key (Tuyệt đối không push cái này)
 .env
+.venv312/
 
 # Database cục bộ (nếu có dùng để test)
 *.sqlite3

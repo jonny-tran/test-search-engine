@@ -5,6 +5,7 @@ from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from app.core.constants import DEFAULT_NEARBY_RADIUS_KM
 from app.db.session import get_pool
 from app.models.dance import SearchResponse
+from app.services.search.emotion_service import EmotionSearchService
 from app.services.search.text_service import TextSearchService
 from app.services.search.visual_service import VisualSearchService
 
@@ -41,4 +42,19 @@ async def visual_search(image: UploadFile = File(..., description="Ảnh đầu 
     pool = await get_pool()
     service = VisualSearchService(pool)
     return await service.search(image_content=image_content)
+
+
+@router.get("/search/emotion", response_model=SearchResponse)
+async def search_by_emotion(
+    emotion: str = Query(..., min_length=1, description="Nhãn cảm xúc từ frontend, ví dụ: happy"),
+    lat: float | None = Query(None),
+    lon: float | None = Query(None),
+    limit: int = Query(20, ge=1, le=100),
+) -> SearchResponse:
+    if (lat is None) != (lon is None):
+        raise HTTPException(status_code=400, detail="Cần cả lat và lon hoặc bỏ cả hai.")
+
+    pool = await get_pool()
+    service = EmotionSearchService(pool)
+    return await service.search(emotion=emotion, lat=lat, lon=lon, limit=limit)
 

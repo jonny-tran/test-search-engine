@@ -18,6 +18,7 @@ CREATE TABLE dances (
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
+    mood_tags TEXT NOT NULL DEFAULT '',
     province TEXT NOT NULL DEFAULT '',
     region TEXT NOT NULL DEFAULT '',
     festive_season TEXT NOT NULL DEFAULT '',
@@ -40,5 +41,6 @@ CREATE TABLE dances (
 -- 5. Thiết lập Index để search nhanh "đỉnh nóc"
 CREATE INDEX idx_dances_search_vector ON dances USING GIN (search_vector);
 CREATE INDEX idx_dances_name_trgm_gist ON dances USING GIST (name gist_trgm_ops);
+CREATE INDEX idx_dances_mood_tags ON dances(mood_tags);
 
 COMMENT ON TABLE dances IS 'Điệu múa dân gian — Dancestry Capstone';

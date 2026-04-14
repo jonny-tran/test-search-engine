@@ -94,6 +94,46 @@ async def fetch_all_dances(pool: asyncpg.Pool) -> list[dict[str, Any]]:
     return [dict(r) for r in rows]
 
 
+async def search_dances_by_mood(pool: asyncpg.Pool, emotion: str, limit: int = 50) -> list[dict[str, Any]]:
+    emo = emotion.strip().lower()
+    emo_nospace = emo.replace(" ", "")
+    if not emo:
+        return []
+    sql = """
+    SELECT
+      id,
+      name,
+      description,
+      mood_tags,
+      province,
+      region,
+      festive_season,
+      latitude,
+      longitude,
+      CASE
+        WHEN EXISTS (
+          SELECT 1
+          FROM unnest(string_to_array(lower(replace(mood_tags, ' ', '')), ',')) AS tag
+          WHERE tag = $2
+        ) THEN 1.0
+        WHEN lower(mood_tags) LIKE '%' || $1 || '%' THEN 0.85
+        ELSE 0.0
+      END AS mood_score
+    FROM dances
+    WHERE lower(mood_tags) LIKE '%' || $1 || '%'
+       OR EXISTS (
+          SELECT 1
+          FROM unnest(string_to_array(lower(replace(mood_tags, ' ', '')), ',')) AS tag
+          WHERE tag = $2
+       )
+    ORDER BY mood_score DESC, id
+    LIMIT $3
+    """
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(sql, emo, emo_nospace, limit)
+    return [dict(r) for r in rows]
+
+
 async def fetch_dances_by_geo(
     pool: asyncpg.Pool,
     regions: list[str],

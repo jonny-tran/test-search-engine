@@ -16,13 +16,14 @@ from psycopg2.extras import execute_values
 from app.core.config import get_settings
 
 
-# Mỗi tuple: name, description, province, region, festive_season, lat, lon
+# Mỗi tuple: name, description, mood_tags, province, region, festive_season, lat, lon
 # Mô tả có từ khóa đạo cụ / văn hóa để test FTS + entity extraction.
 SEED_ROWS: list[tuple[Any, ...]] = [
     (
         "Múa Xòe Thái",
         "Điệu múa cộng đồng của người Thái với quạt hoặc khăn, thể hiện đoàn kết. "
         "Nhạc cụ thường thấy: khèn, trống chiêng. Biểu diễn nhiều trong lễ hội mùa xuân.",
+        "happy, communal, festive",
         "Sơn La",
         "Tây Bắc",
         "Xuân — sau Tết Nguyên Đán",
@@ -33,6 +34,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
         "Múa Sạp",
         "Người Thái đen và các dân tộc Tây Bắc múa trên những thanh sạp tre, "
         "có tiếng sạp gõ nhịp. Đạo cụ: sạp, khèn, quạt giấy.",
+        "happy, energetic, festive",
         "Lào Cai",
         "Tây Bắc",
         "Thu — lễ hội ruộng bậc thang",
@@ -43,6 +45,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
         "Múa Khèn Mông",
         "Nam giới thổi khèn và nhảy theo vòng tròn; khèn là linh hồn của điệu múa. "
         "Thường diễn ra dịp Tết cổ truyền và lễ cúng thần rừng.",
+        "energetic, proud, surprised",
         "Hà Giang",
         "Đông Bắc",
         "Xuân — Tết cổ truyền",
@@ -52,6 +55,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
     (
         "Múa Then Tày — Nùng",
         "Gắn với nghi lễ Then; có hát và đàn tính. Mùa đông nhiều làng tổ chức hầu Then.",
+        "peaceful, spiritual, reflective",
         "Tuyên Quang",
         "Đông Bắc",
         "Đông — hầu Then",
@@ -62,6 +66,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
         "Múa Lân",
         "Múa lân sư rồng với trống, phường võ; phổ biến dịp Tết và khai trương. "
         "Đạo cụ: đầu lân, quạt lông, trống lớn.",
+        "happy, energetic, powerful",
         "TP.HCM",
         "Đông Nam Bộ",
         "Xuân — Tết Nguyên Đán",
@@ -72,6 +77,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
         "Múa Chăm",
         "Điệu múa tôn giáo và lễ hội của người Chăm; trang phục lộng lẫy, "
         "có chiêng trống. Thường gắn mùa lễ Katê.",
+        "peaceful, spiritual, graceful",
         "Ninh Thuận",
         "Duyên hải Nam Trung Bộ",
         "Thu — lễ Katê",
@@ -82,6 +88,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
         "Múa Cồng Chiêng Tây Nguyên",
         "Vòng tròn cồng chiêng; nam nữ cầm dùi gõ theo nhịp phức tạp. "
         "UNESCO công nhận không gian văn hóa cồng chiêng.",
+        "energetic, powerful, communal",
         "Đắk Lắk",
         "Tây Nguyên",
         "Mùa thu hoạch — Hạ",
@@ -91,6 +98,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
     (
         "Múa hát Bài Chòi",
         "Lễ hội với lều bài chòi, hát xướng và múa minh họa; có trống, thanh la.",
+        "happy, playful, festive",
         "Quảng Nam",
         "Duyên hải Nam Trung Bộ",
         "Xuân — Tết Nguyên Đán",
@@ -100,6 +108,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
     (
         "Múa Rực nước",
         "Điệu múa dân gian xứ Thanh với khăn, quạt; diễn trong hội làng mùa hè.",
+        "peaceful, nostalgic, joyful",
         "Thanh Hóa",
         "Bắc Trung Bộ",
         "Hạ — hội làng",
@@ -109,6 +118,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
     (
         "Múa Chèo cạn",
         "Múa trên thuyền chèo cạn sông Lam; có hát ví và nhịp mái chèo.",
+        "communal, rhythmic, energetic",
         "Nghệ An",
         "Bắc Trung Bộ",
         "Hạ — đua thuyền",
@@ -118,6 +128,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
     (
         "Múa Quạt Hà Nội",
         "Biên đạo múa đương đại lấy cảm hứng từ quạt giấy và ca dao Kinh Bắc.",
+        "peaceful, elegant, reflective",
         "Hà Nội",
         "Đồng bằng Bắc Bộ",
         "Thu — Trung thu",
@@ -127,6 +138,7 @@ SEED_ROWS: list[tuple[Any, ...]] = [
     (
         "Múa Rôbăm Khmer",
         "Điệu múa cổ điển Khmer với tay uốn lượn, nhạc trống sampho; lễ Chol Chnam Thmay.",
+        "spiritual, graceful, happy",
         "Trà Vinh",
         "Đồng bằng sông Cửu Long",
         "Xuân — Tết Khmer",
@@ -151,9 +163,7 @@ def main() -> None:
         print(f"Lỗi kết nối database: {e}", file=sys.stderr)
         sys.exit(2)
 
-    insert_sql = (
-        "INSERT INTO dances (name, description, province, region, festive_season, latitude, longitude) VALUES %s"
-    )
+    insert_sql = "INSERT INTO dances (name, description, mood_tags, province, region, festive_season, latitude, longitude) VALUES %s"
 
     try:
         with conn:
@@ -164,7 +174,7 @@ def main() -> None:
                     cur,
                     insert_sql,
                     SEED_ROWS,
-                    template="(%s, %s, %s, %s, %s, %s, %s)",
+                    template="(%s, %s, %s, %s, %s, %s, %s, %s)",
                 )
         print(f"Đã nạp {len(SEED_ROWS)} bản ghi vào bảng dances.")
     except psycopg2.Error as e:
